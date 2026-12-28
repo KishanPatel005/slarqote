@@ -491,6 +491,14 @@ function buildPdf(el, btn, win, auto){
         else { pages.push(curPage); curPage = {top: u.top, bot: u.bot}; }
       });
       if(curPage) pages.push(curPage);
+      // merge a tiny orphan last page (e.g. footer only) into the previous page
+      if(pages.length > 1){
+        var lastPg = pages[pages.length - 1];
+        if((lastPg.bot - lastPg.top) < pageHpx * 0.25){
+          pages[pages.length - 2].bot = lastPg.bot;
+          pages.pop();
+        }
+      }
 
       var totalPages = pages.length;
       pages.forEach(function(pg, idx){
