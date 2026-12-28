@@ -345,45 +345,71 @@ function initThemeUI(){
   }
 }
 
-// Auto-compress large image uploads in the browser so they fit server limits
+// Auto-compress image uploads in the browser so they fit server limits
 (function(){
   var MAX = { logo: 600, signature_img: 600, upi_qr: 500, image: 1400 };
-  var PNG = { logo: 1, signature_img: 1, upi_qr: 1 };
-  function bind(){
-    document.querySelectorAll('input[type=file][accept*="image"]').forEach(function(inp){
-      if(inp.dataset.sqz) return;
-      inp.dataset.sqz = '1';
-      inp.addEventListener('change', function(){
-        var f = inp.files && inp.files[0];
-        if(!f || !/^image\/(jpeg|png|webp)$/.test(f.type)) return;
-        if(f.size < 350 * 1024) return;
-        var name = inp.name || 'image';
-        var maxDim = MAX[name] || 1200;
-        var keepPng = !!PNG[name];
-        var url = URL.createObjectURL(f);
-        var img = new Image();
-        img.onload = function(){
+  function prepare(inp){
+    return new Promise(function(resolve){
+      var f = inp.files && inp.files[0];
+      if(!f) return resolve();
+      var name = inp.name || 'image';
+      var maxDim = MAX[name] || 1200;
+      var ext = (f.name || '').split('.').pop().toLowerCase();
+      var isImg = /^image\//.test(f.type) || /^(jpe?g|png|webp|bmp)$/.test(ext);
+      if(!isImg || /svg|gif/i.test((f.type || '') + ext)) return resolve();
+      var url = URL.createObjectURL(f);
+      var img = new Image();
+      var done = false;
+      var finish = function(){ if(!done){ done = true; resolve(); } };
+      img.onload = function(){
+        try {
           var w = img.naturalWidth, h = img.naturalHeight;
+          if(!w || !h) return finish();
           var sc = Math.min(1, maxDim / Math.max(w, h));
           var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
           var c = document.createElement('canvas'); c.width = cw; c.height = ch;
           var ctx = c.getContext('2d');
-          if(!keepPng){ ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch); }
+          ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch);
           ctx.drawImage(img, 0, 0, cw, ch);
           URL.revokeObjectURL(url);
           c.toBlob(function(blob){
-            if(!blob) return;
-            try {
-              var dt = new DataTransfer();
-              var base = (f.name || 'image').replace(/\.[^.]+$/, '');
-              dt.items.add(new File([blob], base + (keepPng ? '.png' : '.jpg'), { type: blob.type }));
-              inp.files = dt.files;
-            } catch(e){}
-          }, keepPng ? 'image/png' : 'image/jpeg', 0.86);
-        };
-        img.onerror = function(){ URL.revokeObjectURL(url); };
-        img.src = url;
+            if(blob){
+              try {
+                var dt = new DataTransfer();
+                var base = (f.name || 'image').replace(/\.[^.]+$/, '');
+                dt.items.add(new File([blob], base + '.jpg', { type: 'image/jpeg' }));
+                inp.files = dt.files;
+              } catch(e){}
+            }
+            finish();
+          }, 'image/jpeg', 0.86);
+        } catch(e){ finish(); }
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); finish(); };
+      img.src = url;
+    });
+  }
+  function bind(){
+    document.querySelectorAll('input[type=file][accept*="image"]').forEach(function(inp){
+      if(inp.dataset.sqz) return;
+      inp.dataset.sqz = '1';
+      inp._sqz = null;
+      inp.addEventListener('change', function(){
+        inp._sqz = prepare(inp);
+        inp._sqz.then(function(){ inp._sqz = null; });
       });
+      var form = inp.form || inp.closest('form');
+      if(form && !form.dataset.sqzForm){
+        form.dataset.sqzForm = '1';
+        form.addEventListener('submit', function(ev){
+          var pend = Array.prototype.filter.call(form.querySelectorAll('input[type=file]'), function(i){ return i._sqz; });
+          if(!pend.length) return;
+          ev.preventDefault();
+          Promise.all(pend.map(function(i){ return i._sqz; })).then(function(){
+            if(form.requestSubmit) form.requestSubmit(); else form.submit();
+          });
+        });
+      }
     });
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();

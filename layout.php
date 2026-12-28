@@ -36,5 +36,5 @@ function render_footer($active = '') {
   <?php else: ?><a href="<?= url('app/quotes/list.php') ?>" class=""><span class="ic">👤</span>My</a><?php endif; ?>
 </nav>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('<?= url('sw.js') ?>').catch(function(){});}</script>
-<script src="<?= url('assets/js/app.js') ?>"></script>
+<script src="<?= url('assets/js/app.js?v=' . @filemtime(__DIR__ . '/assets/js/app.js')) ?>"></script>
 </body></html><?php }
