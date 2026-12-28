@@ -96,6 +96,16 @@ $ta = hexsafe($st['theme_accent'] ?? '', '#f59e0b');
 $ff = isset($fonts[$st['font_family'] ?? 'Inter']) ? $st['font_family'] : 'Inter';
 $fontUrl = 'https://fonts.googleapis.com/css2?family=' . urlencode($ff) . ':wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap';
 
+function p_img_size($rel) {
+    $rel = (string)$rel;
+    if ($rel === '') return [400, 300];
+    $f = __DIR__ . '/../' . ltrim($rel, '/');
+    if (is_file($f)) {
+        $s = @getimagesize($f);
+        if ($s) return [(int)$s[0], (int)$s[1]];
+    }
+    return [400, 300];
+}
 function p_ic($name, $cls = '') {
     $p = [
         'sun' => '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
@@ -145,7 +155,7 @@ function p_ic($name, $cls = '') {
 <div class="sheet">
   <div class="p-head">
     <div class="co">
-      <?php if (!empty($pf['logo'])): ?><img class="logo" src="<?= url($pf['logo']) ?>" alt=""><?php endif; ?>
+      <?php if (!empty($pf['logo'])): [$lw, $lh] = p_img_size($pf['logo']); ?><img class="logo" src="<?= url($pf['logo']) ?>" width="<?= $lw ?>" height="<?= $lh ?>" alt=""><?php endif; ?>
       <div>
         <div class="co-name"><?= h($t['name']) ?></div>
         <?php if (!empty($pf['tagline'])): ?><div class="tag"><?= h($pf['tagline']) ?></div><?php endif; ?>
@@ -340,7 +350,7 @@ function p_ic($name, $cls = '') {
           <?php if (!empty($bk['branch'])): ?><tr><td>Branch</td><td><?= h($bk['branch']) ?></td></tr><?php endif; ?>
           <?php if (!empty($pf['gstin'])): ?><tr><td>GSTIN</td><td><?= h($pf['gstin']) ?></td></tr><?php endif; ?>
         </table>
-        <?php if (!empty($bk['upi_qr'])): ?><div style="text-align:center;margin-top:5px"><img src="<?= url($bk['upi_qr']) ?>" style="height:76px"><div class="small-mut">Scan to Pay (UPI)</div></div><?php endif; ?>
+        <?php if (!empty($bk['upi_qr'])): [$uw, $uh] = p_img_size($bk['upi_qr']); ?><div style="text-align:center;margin-top:5px"><img src="<?= url($bk['upi_qr']) ?>" width="<?= $uw ?>" height="<?= $uh ?>" style="height:76px;width:auto"><div class="small-mut">Scan to Pay (UPI)</div></div><?php endif; ?>
       </div>
     </div>
   </div>
@@ -367,7 +377,7 @@ function p_ic($name, $cls = '') {
   <?php if ($qt['chk_sign']): ?>
   <div class="sign-row">
     <div class="sign-box">
-      <?php if (!empty($pf['signature_img'])): ?><img src="<?= url($pf['signature_img']) ?>" alt=""><?php else: ?><div style="height:54px"></div><?php endif; ?>
+      <?php if (!empty($pf['signature_img'])): [$sw, $sh] = p_img_size($pf['signature_img']); ?><img src="<?= url($pf['signature_img']) ?>" width="<?= $sw ?>" height="<?= $sh ?>" alt=""><?php else: ?><div style="height:54px"></div><?php endif; ?>
       <div class="line"><?= p_ic('pen') ?> Authorized Signatory<br><?= h($t['name']) ?></div>
     </div>
     <div class="sign-box">
@@ -382,8 +392,8 @@ function p_ic($name, $cls = '') {
     <h2><?= p_ic('camera') ?> Completed Project Photos</h2>
     <div class="box">
       <div class="gal">
-        <?php foreach ($photos as $p): ?>
-          <div><div class="gimg"><img src="<?= photo_src($p) ?>" alt=""></div></div>
+        <?php foreach ($photos as $p): [$pw, $ph] = p_img_size(preg_replace('#^https?://#', '', $p['image'])); ?>
+          <div><div class="gimg"><img src="<?= photo_src($p) ?>" width="<?= $pw ?>" height="<?= $ph ?>" alt=""></div></div>
         <?php endforeach; ?>
       </div>
     </div>
@@ -436,57 +446,92 @@ function downloadPdf(auto){
 }
 function buildPdf(el, btn, win, auto){
   var reset = function(){ document.body.classList.remove('pdf-export'); el.classList.remove('pdf-export'); btn.disabled = false; btn.textContent = '⬇ Download PDF'; };
+  var isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+  var cloneMetrics = null;
   var go = function(){
     window.scrollTo(0, 0);
-    var isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
     var elRect = el.getBoundingClientRect();
     var maxArea = isMobile ? 9e6 : 24e6;
     var sc = Math.sqrt(maxArea / Math.max(1, elRect.width * el.offsetHeight));
     sc = Math.max(1.4, Math.min(isMobile ? 2.2 : 3, sc));
-    html2canvas(el, {scale: sc, useCORS: true, backgroundColor: '#ffffff', logging: false, windowWidth: 1200, windowHeight: 1200, onclone: function(doc){ doc.documentElement.style.colorScheme = 'light'; if(doc.body) doc.body.classList.add('pdf-export'); }})
-      .then(function(canvas){
+    html2canvas(el, {
+      scale: sc, useCORS: true, backgroundColor: '#ffffff', logging: false,
+      onclone: function(doc){
+        try {
+          doc.documentElement.style.colorScheme = 'light';
+          if(doc.body) doc.body.classList.add('pdf-export');
+          var sh = doc.querySelector('.sheet');
+          if(sh){
+            if(!sh.classList.contains('pdf-export')) sh.classList.add('pdf-export');
+            var sr = sh.getBoundingClientRect();
+            var kids = [];
+            Array.prototype.forEach.call(sh.children, function(c){
+              var r = c.getBoundingClientRect();
+              var top = Math.round((r.top - sr.top) * sc), bot = Math.round((r.bottom - sr.top) * sc);
+              if(bot - top <= 2) return;
+              var bounds = [];
+              c.querySelectorAll('tr, .mini, .gal > div, .box > *').forEach(function(s){
+                var srr = s.getBoundingClientRect();
+                var st = Math.round((srr.top - sr.top) * sc);
+                if(st > top + 12 && st < bot - 12) bounds.push(st);
+              });
+              kids.push({cls: c.className || '', top: top, bot: bot, bounds: bounds});
+            });
+            cloneMetrics = {sheetW: sr.width, kids: kids};
+          }
+        } catch(e){}
+      }
+    }).then(function(canvas){
       var JsPDF = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
       var pdf = new JsPDF({unit: 'mm', format: 'a4', orientation: 'portrait'});
       var pageW = 210, pageH = 297, mL = 10, mR = 10, mT = 12, mB = 14;
       var contentW = pageW - mL - mR;
       var contentH = pageH - mT - mB;
-      var elRect = el.getBoundingClientRect();
-      var scale = canvas.width / elRect.width;
       var pxPerMm = canvas.width / contentW;
       var pageHpx = Math.floor(contentH * pxPerMm);
+      // use the layout measured inside the capture clone (exactly what canvas rendered)
+      var metrics = (cloneMetrics && cloneMetrics.kids.length) ? cloneMetrics : null;
+      if(!metrics){
+        var er2 = el.getBoundingClientRect();
+        var sc2 = canvas.width / Math.max(1, er2.width);
+        var rows2 = [];
+        Array.prototype.forEach.call(el.children, function(c){
+          var r = c.getBoundingClientRect();
+          var top = Math.round((r.top - er2.top) * sc2), bot = Math.round((r.bottom - er2.top) * sc2);
+          if(bot - top <= 2) return;
+          var bds = [];
+          c.querySelectorAll('tr, .mini, .gal > div, .box > *').forEach(function(s){
+            var srr = s.getBoundingClientRect();
+            var st = Math.round((srr.top - er2.top) * sc2);
+            if(st > top + 12 && st < bot - 12) bds.push(st);
+          });
+          rows2.push({cls: c.className || '', top: top, bot: bot, bounds: bds});
+        });
+        metrics = {sheetW: er2.width, kids: rows2};
+      }
 
       // smart pagination: keep sections whole; split only oversized sections at row boundaries
       var units = [];
       var footerBot = 0;
-      var kids = Array.prototype.slice.call(el.children);
-      kids.forEach(function(c){
-        var r = c.getBoundingClientRect();
-        var top = Math.round((r.top - elRect.top) * scale);
-        var bot = Math.round((r.bottom - elRect.top) * scale);
-        if(bot - top <= 2) return;
-        if(/foot-note/.test(c.className || '')){ footerBot = Math.max(footerBot, bot); return; }
+      metrics.kids.forEach(function(k){
+        var top = k.top, bot = k.bot, cls = k.cls;
+        if(/foot-note/.test(cls)){ footerBot = Math.max(footerBot, bot); return; }
         if(bot - top <= pageHpx){
-          units.push({top: top, bot: bot, cls: c.className || ''});
+          units.push({top: top, bot: bot, cls: cls});
         } else {
-          var bounds = [top];
-          c.querySelectorAll('tr, .mini, .gal > div, .box > *').forEach(function(s){
-            var sr = s.getBoundingClientRect();
-            var st = Math.round((sr.top - elRect.top) * scale);
-            if(st > top + 12 && st < bot - 12) bounds.push(st);
-          });
-          bounds.push(bot);
+          var bounds = [top].concat(k.bounds || [], [bot]);
           bounds = bounds.filter(function(v,i,a){ return a.indexOf(v) === i; }).sort(function(a,b){ return a - b; });
           var cur = top;
           var guard = 0;
           while(cur < bot - 4 && guard++ < 60){
             var maxEnd = cur + pageHpx;
-            if(maxEnd >= bot - 4){ units.push({top: cur, bot: bot, cls: c.className || ''}); break; }
+            if(maxEnd >= bot - 4){ units.push({top: cur, bot: bot, cls: cls}); break; }
             var chosen = 0;
             for(var i = 0; i < bounds.length; i++){
               if(bounds[i] > cur + 40 && bounds[i] <= maxEnd) chosen = bounds[i];
             }
             if(!chosen) chosen = maxEnd;
-            units.push({top: cur, bot: chosen, cls: c.className || ''});
+            units.push({top: cur, bot: chosen, cls: cls});
             cur = chosen;
           }
         }
