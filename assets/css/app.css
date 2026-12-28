@@ -121,3 +121,22 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.88rem}
 .hide{display:none!important}
 .split{display:grid;gap:14px}
 @media(min-width:760px){.split{grid-template-columns:1fr 1fr}}
+
+/* topbar install button */
+.tbtn{border:0;cursor:pointer;font-family:inherit;line-height:1.2}
+@media(max-width:420px){.topbar{padding-left:10px;padding-right:10px}.topbar .tb-link{padding:5px 8px;font-size:.74rem}}
+
+/* quote list: mobile cards */
+.qcards{display:none}
+.qcard{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+.qcard-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.qcard-no{font-weight:800;color:var(--txt);font-size:.95rem}
+.qcard-name{font-weight:700;font-size:.95rem}
+.qcard-meta{color:var(--mut);font-size:.78rem;margin-top:2px}
+.qcard-amt{font-weight:800;color:var(--p3);font-size:1.05rem;margin-top:6px}
+.qcard-acts{display:flex;gap:8px;margin-top:10px}
+.qcard-acts .btn{flex:1;justify-content:center;padding:9px 6px;font-size:.8rem}
+@media(max-width:720px){
+  .qcards{display:block}
+  .tbl-desktop{display:none}
+}

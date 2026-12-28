@@ -10,7 +10,7 @@ function render_header($title, $active = '') {
 <title><?= h($title) ?> — SolarQuot</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Roboto:wght@400;500;600;700;800&family=Open+Sans:wght@400;500;600;700;800&family=Lora:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="<?= url('assets/css/app.css') ?>">
+<link rel="stylesheet" href="<?= url('assets/css/app.css?v=' . @filemtime(__DIR__ . '/assets/css/app.css')) ?>">
 </head><body>
 <header class="topbar">
   <div class="t">
@@ -18,6 +18,7 @@ function render_header($title, $active = '') {
     <span><?= h($t['name'] ?? 'SolarQuot') ?></span>
   </div>
   <div class="flex" style="gap:6px">
+    <button type="button" class="tb-link tbtn" id="installBtn" onclick="installApp()" style="display:none">📲 Install</button>
     <span class="tb-link"><?= h($u['role'] === 'admin' ? 'Admin' : 'Sales') ?></span>
     <a class="tb-link" href="<?= url('logout.php') ?>">Logout</a>
   </div>

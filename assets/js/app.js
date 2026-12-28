@@ -414,3 +414,43 @@ function initThemeUI(){
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
 })();
+
+// PWA install button (topbar)
+var deferredPrompt = null;
+function installBtnEl(){ return document.getElementById('installBtn'); }
+function showInstallBtn(){ var b = installBtnEl(); if(b) b.style.display = 'inline-flex'; }
+function hideInstallBtn(){ var b = installBtnEl(); if(b) b.style.display = 'none'; }
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault();
+  deferredPrompt = e;
+  showInstallBtn();
+});
+window.addEventListener('appinstalled', function(){
+  deferredPrompt = null;
+  hideInstallBtn();
+});
+function installApp(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(){
+      deferredPrompt = null;
+      hideInstallBtn();
+    });
+    return;
+  }
+  var ua = navigator.userAgent || '';
+  if(/iPhone|iPad|iPod/i.test(ua)){
+    alert('Install SolarQuot App:\n\n1. Tap Share button (bottom)\n2. Tap "Add to Home Screen"\n3. Tap Add');
+  } else if(/Android/i.test(ua)){
+    alert('Install SolarQuot App:\n\nTap browser menu (⋮) → "Install app" or "Add to Home screen"');
+  } else {
+    alert('Install SolarQuot App:\n\nUse the install icon in the browser address bar, or browser menu → Install app');
+  }
+}
+(function(){
+  function init(){
+    var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if(!standalone) setTimeout(showInstallBtn, 800);
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
