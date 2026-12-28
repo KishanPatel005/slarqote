@@ -430,7 +430,8 @@ function p_ic($name, $cls = '') {
   <div class="foot-note"><?= p_ic('sun') ?> This is a computer-generated proposal from <?= h($t['name']) ?> · Offer No. <?= h($qt['offer_no']) ?> · Thank you for choosing solar energy</div>
 </div>
 <script>
-var PDF_FILENAME = <?= json_encode(str_replace(['/', '\\'], '-', $qt['offer_no'])) ?> + '.pdf';
+var PDF_BASE = <?= json_encode(str_replace(['/', '\\'], '-', $qt['offer_no'])) ?>;
+var PDF_FILENAME = PDF_BASE + '.pdf';
 var AUTO_PDF = <?= $autoPdf ? 'true' : 'false' ?>;
 var PDF_FOOTER = {left: <?= json_encode($t['name'] . ' · ' . $qt['offer_no']) ?>};
 function downloadPdf(auto){
@@ -579,11 +580,15 @@ function buildPdf(el, btn, win, auto){
       });
       pdf.setProperties({title: 'Solar Proposal <?= h(addslashes($qt['offer_no'])) ?>'});
       reset();
+      var n = 1;
+      try { n = (parseInt(localStorage.getItem('sqdl_' + PDF_BASE) || '0', 10) || 0) + 1; localStorage.setItem('sqdl_' + PDF_BASE, String(n)); } catch(e){}
+      var fname = PDF_BASE + ' (' + n + ').pdf';
       var blob = pdf.output('blob');
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
-      a.href = url; a.download = PDF_FILENAME; document.body.appendChild(a); a.click(); a.remove();
-      if(win){ win.location.href = url; } else if(auto){ window.location.href = url; } else { window.open(url, '_blank'); }
+      a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+      if(win){ win.location.href = url; }
+      setTimeout(function(){ try { URL.revokeObjectURL(url); } catch(e){} }, 60000);
     }).catch(function(err){
       reset();
       if(win) win.close();
