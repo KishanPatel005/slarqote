@@ -1,5 +1,6 @@
 @page{size:A4;margin:14mm 12mm 15mm 12mm}
 :root{--tc:#0f766e;--ta:#f59e0b;--ff:'Inter','Segoe UI',Arial,sans-serif}
+html{color-scheme:light;-webkit-text-size-adjust:100%}
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{margin:0;font-family:var(--ff);font-size:10px;line-height:1.45;color:#0f172a;background:#e2e8f0}
 .toolbar{position:sticky;top:0;z-index:10;background:var(--tc);color:#fff;padding:10px 14px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -51,7 +52,7 @@ table.p-tbl{width:100%;border-collapse:collapse;font-size:9px}
 .sub-h .ic{width:9px;height:9px;color:var(--tc)}
 .words{font-size:8.8px;color:#334155;padding:6px 9px;background:#f8fafc;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0}
 .words b{color:var(--tc)}
-.process-img{width:100%;height:auto;display:block;border-radius:4px}
+.process-img{width:100%;max-width:100%;height:auto;display:block;border-radius:4px;break-inside:avoid;page-break-inside:avoid}
 .det-tbl{width:100%;border-collapse:collapse;font-size:9px}
 .det-tbl td{padding:4px 6px;border-bottom:1px solid #eef2f6;vertical-align:top}
 .det-tbl tr:last-child td{border-bottom:0}
@@ -111,4 +112,7 @@ body.pdf-export .sheet{width:190mm;min-height:0;margin:0;padding:0;box-shadow:no
   .p-head{break-after:avoid}
   .p-tbl thead{display:table-header-group}
   .sec-bom{break-before:auto}
+  .sec-process{break-before:page;page-break-before:always}
+  .process-img{break-inside:avoid;page-break-inside:avoid}
+  img{max-width:100%}
 }

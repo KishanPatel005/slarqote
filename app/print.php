@@ -123,7 +123,7 @@ function p_ic($name, $cls = '') {
     return '<svg class="ic ' . $cls . '" xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' . $body . '</svg>';
 }
 ?><!DOCTYPE html><html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
 <title><?= h($qt['offer_no']) ?> — <?= h($t['name']) ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="<?= h($fontUrl) ?>" rel="stylesheet">
@@ -238,7 +238,7 @@ function p_ic($name, $cls = '') {
   <?php endif; ?>
 
   <?php if (!empty($qt['chk_process'])): ?>
-  <div class="sec" data-keep="1">
+  <div class="sec sec-process" data-keep="1">
     <h2><?= p_ic('trend') ?> Solar Installation Process</h2>
     <div class="box" style="padding:8px">
       <?php foreach ($processImgs as $pi): ?>
@@ -484,9 +484,10 @@ function buildPdf(el, btn, win, auto){
       });
       var pages = [], curPage = null;
       units.forEach(function(u){
+        var forceNew = /sec-process/.test(u.cls);
         var needAfter = /sec-bom/.test(u.cls) ? Math.round(30 * pxPerMm) : (/sec-gallery|sign-row/.test(u.cls) ? Math.round(8 * pxPerMm) : 0);
         if(!curPage){ curPage = {top: u.top, bot: u.bot}; }
-        else if((u.bot - curPage.top) + needAfter <= pageHpx){ curPage.bot = u.bot; }
+        else if(!forceNew && (u.bot - curPage.top) + needAfter <= pageHpx){ curPage.bot = u.bot; }
         else { pages.push(curPage); curPage = {top: u.top, bot: u.bot}; }
       });
       if(curPage) pages.push(curPage);
@@ -494,10 +495,14 @@ function buildPdf(el, btn, win, auto){
       var totalPages = pages.length;
       pages.forEach(function(pg, idx){
         if(idx > 0) pdf.addPage();
-        var h = pg.bot - pg.top;
+        var sliceTop = Math.max(0, pg.top);
+        var sliceBot = Math.min(pg.bot, canvas.height);
+        var h = Math.max(1, sliceBot - sliceTop);
         var tmp = document.createElement('canvas');
         tmp.width = canvas.width; tmp.height = h;
-        tmp.getContext('2d').drawImage(canvas, 0, pg.top, canvas.width, h, 0, 0, canvas.width, h);
+        var tctx = tmp.getContext('2d');
+        tctx.fillStyle = '#ffffff'; tctx.fillRect(0, 0, tmp.width, tmp.height);
+        tctx.drawImage(canvas, 0, sliceTop, canvas.width, h, 0, 0, canvas.width, h);
         var imgH = Math.min(h / pxPerMm, contentH);
         pdf.addImage(tmp.toDataURL('image/jpeg', 0.98), 'JPEG', mL, mT, contentW, imgH, undefined, 'FAST');
         pdf.setFontSize(7.5);
