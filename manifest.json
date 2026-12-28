@@ -1,11 +1,15 @@
 {
   "name": "SolarQuot — Solar Quotation Maker",
   "short_name": "SolarQuot",
-  "start_url": "/slarqote/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#f1f5f9",
   "theme_color": "#0f766e",
   "icons": [
-    {"src": "/slarqote/assets/img/icon.svg", "sizes": "any", "type": "image/svg+xml"}
+    {"src": "assets/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+    {"src": "assets/img/icon.svg", "sizes": "any", "type": "image/svg+xml"}
   ]
 }
