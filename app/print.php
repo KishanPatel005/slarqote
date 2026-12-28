@@ -450,12 +450,14 @@ function buildPdf(el, btn, win, auto){
 
       // smart pagination: keep sections whole; split only oversized sections at row boundaries
       var units = [];
+      var footerBot = 0;
       var kids = Array.prototype.slice.call(el.children);
       kids.forEach(function(c){
         var r = c.getBoundingClientRect();
         var top = Math.round((r.top - elRect.top) * scale);
         var bot = Math.round((r.bottom - elRect.top) * scale);
         if(bot - top <= 2) return;
+        if(/foot-note/.test(c.className || '')){ footerBot = Math.max(footerBot, bot); return; }
         if(bot - top <= pageHpx){
           units.push({top: top, bot: bot, cls: c.className || ''});
         } else {
@@ -498,6 +500,11 @@ function buildPdf(el, btn, win, auto){
           pages[pages.length - 2].bot = lastPg.bot;
           pages.pop();
         }
+      }
+      // footer line always rides on the last content page (never creates a blank page)
+      if(footerBot > 0 && pages.length){
+        var lastP = pages[pages.length - 1];
+        if(footerBot > lastP.bot) lastP.bot = footerBot;
       }
 
       var totalPages = pages.length;

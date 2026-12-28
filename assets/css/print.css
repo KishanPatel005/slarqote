@@ -107,13 +107,15 @@ body.pdf-export .sheet{width:190mm;min-height:0;margin:0;padding:0;box-shadow:no
 @media print{
   html,body{background:#fff;width:auto;height:auto}
   .toolbar,.no-print{display:none!important}
-  .sheet{width:auto;min-height:0;margin:0;padding:0;box-shadow:none;border-top:3px solid var(--tc);page-break-after:auto}
+  .sheet{width:auto;min-height:0;margin:0;padding:0;box-shadow:none;border-top:0;page-break-after:auto}
+  .sheet > :last-child{margin-bottom:0}
+  .foot-note{margin-top:10px}
   .sec,.mini,.sign-row,.gal,.depr,table{break-inside:avoid;page-break-inside:avoid}
   tr,.ctbl tr{break-inside:avoid;page-break-inside:avoid}
   .p-head{break-after:avoid}
   .p-tbl thead{display:table-header-group}
   .sec-bom{break-before:auto}
-  .sec-process{break-before:page;page-break-before:always}
+  .sec-process{break-before:auto;page-break-before:auto}
   .process-img{break-inside:avoid;page-break-inside:avoid}
   img{max-width:100%}
 }
