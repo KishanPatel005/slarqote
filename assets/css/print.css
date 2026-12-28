@@ -103,7 +103,7 @@ ol.miles li{margin-bottom:3px;padding-left:1px}
 /* PDF export mode (html2canvas + jsPDF) */
 body.pdf-export{background:#fff}
 body.pdf-export .toolbar{display:none!important}
-body.pdf-export .sheet{width:190mm;min-height:0;margin:0;padding:0;box-shadow:none;border-top:4px solid var(--tc)}
+body.pdf-export .sheet,.sheet.pdf-export{width:190mm;min-height:0;margin:0;padding:0;box-shadow:none;border-top:4px solid var(--tc)}
 @media print{
   html,body{background:#fff;width:auto;height:auto}
   .toolbar,.no-print{display:none!important}

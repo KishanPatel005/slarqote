@@ -431,10 +431,11 @@ function downloadPdf(auto){
   if(win){ win.document.write('<html><head><title>Generating PDF…</title></head><body style="font-family:Arial,sans-serif;padding:40px;text-align:center;color:#0f766e"><h2>Generating PDF…</h2><p>Please wait a moment.</p></body></html>'); }
   btn.disabled = true; btn.textContent = '⏳ Generating…';
   document.body.classList.add('pdf-export');
+  el.classList.add('pdf-export');
   setTimeout(function(){ buildPdf(el, btn, win, auto); }, 60);
 }
 function buildPdf(el, btn, win, auto){
-  var reset = function(){ document.body.classList.remove('pdf-export'); btn.disabled = false; btn.textContent = '⬇ Download PDF'; };
+  var reset = function(){ document.body.classList.remove('pdf-export'); el.classList.remove('pdf-export'); btn.disabled = false; btn.textContent = '⬇ Download PDF'; };
   var go = function(){
     window.scrollTo(0, 0);
     var isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
@@ -442,7 +443,8 @@ function buildPdf(el, btn, win, auto){
     var maxArea = isMobile ? 9e6 : 24e6;
     var sc = Math.sqrt(maxArea / Math.max(1, elRect.width * el.offsetHeight));
     sc = Math.max(1.4, Math.min(isMobile ? 2.2 : 3, sc));
-    html2canvas(el, {scale: sc, useCORS: true, backgroundColor: '#ffffff', logging: false}).then(function(canvas){
+    html2canvas(el, {scale: sc, useCORS: true, backgroundColor: '#ffffff', logging: false, windowWidth: 1200, windowHeight: 1200, onclone: function(doc){ doc.documentElement.style.colorScheme = 'light'; if(doc.body) doc.body.classList.add('pdf-export'); }})
+      .then(function(canvas){
       var JsPDF = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
       var pdf = new JsPDF({unit: 'mm', format: 'a4', orientation: 'portrait'});
       var pageW = 210, pageH = 297, mL = 10, mR = 10, mT = 12, mB = 14;
