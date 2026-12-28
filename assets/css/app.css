@@ -140,3 +140,27 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.88rem}
   .qcards{display:block}
   .tbl-desktop{display:none}
 }
+
+/* BOM items table -> mobile cards */
+@media(max-width:720px){
+  .items-tbl,.items-tbl tbody{display:block;width:100%}
+  .items-tbl thead{display:none}
+  .items-tbl tr.item-row{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;position:relative;background:#f8fafc;border:1px solid var(--bd);border-radius:12px;padding:10px;margin-bottom:10px}
+  .items-tbl tr.item-row td{display:block;padding:0;border:0;margin:0;min-width:0}
+  .items-tbl tr.item-row td::before{display:block;font-size:.66rem;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+  .items-tbl td:nth-child(1){display:none}
+  .items-tbl td:nth-child(2)::before{content:"Item / Description"}
+  .items-tbl td:nth-child(3)::before{content:"Spec / Wattage"}
+  .items-tbl td:nth-child(4)::before{content:"Qty"}
+  .items-tbl td:nth-child(5)::before{content:"Unit"}
+  .items-tbl td:nth-child(6)::before{content:"Brand / Make"}
+  .items-tbl td:nth-child(7)::before{content:"Warranty"}
+  .items-tbl td:nth-child(8)::before{content:"Rate (₹)"}
+  .items-tbl td:nth-child(9)::before{content:"Amount (₹)"}
+  .items-tbl td:nth-child(2),.items-tbl td:nth-child(3),.items-tbl td:nth-child(6),.items-tbl td:nth-child(7){grid-column:1/-1}
+  .items-tbl td:nth-child(2){padding-right:34px}
+  .items-tbl td:nth-child(10){position:absolute;top:8px;right:8px;margin:0}
+  .items-tbl td:nth-child(10) .btn{padding:4px 9px;border-radius:8px}
+  .items-tbl input{width:100%;font-size:14px;padding:8px 10px}
+  .items-tbl .amt{font-weight:800;color:var(--p3);font-size:15px;padding-top:1px}
+}
