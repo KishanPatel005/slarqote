@@ -1,0 +1,10 @@
+# raw source images (not needed at runtime; optimized copies are in assets/img/gallery)
+/img/
+# runtime uploads
+/uploads/*
+!/uploads/.htaccess
+!/uploads/.gitkeep
+# misc
+*.log
+.DS_Store
+Thumbs.db

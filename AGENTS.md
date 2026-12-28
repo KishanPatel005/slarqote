@@ -1,0 +1,7 @@
+- Be terse. Do not waste tokens. Do not write explanations or descriptions of changes unless asked.
+- Make direct code edits/updates only.
+- Use terminal access directly to develop and verify (run php -l, DB queries).
+- Do not stretch scope or over-engineer. Do only what is asked.
+- Do not run dev servers or builds or wait for them; only build at deployment on the live VPS server.
+- Core PHP + MySQL, procedural only (no OOP), no Composer.
+- Mobile-first responsive UI.
