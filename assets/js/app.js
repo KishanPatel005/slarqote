@@ -344,3 +344,47 @@ function initThemeUI(){
     });
   }
 }
+
+// Auto-compress large image uploads in the browser so they fit server limits
+(function(){
+  var MAX = { logo: 600, signature_img: 600, upi_qr: 500, image: 1400 };
+  var PNG = { logo: 1, signature_img: 1, upi_qr: 1 };
+  function bind(){
+    document.querySelectorAll('input[type=file][accept*="image"]').forEach(function(inp){
+      if(inp.dataset.sqz) return;
+      inp.dataset.sqz = '1';
+      inp.addEventListener('change', function(){
+        var f = inp.files && inp.files[0];
+        if(!f || !/^image\/(jpeg|png|webp)$/.test(f.type)) return;
+        if(f.size < 350 * 1024) return;
+        var name = inp.name || 'image';
+        var maxDim = MAX[name] || 1200;
+        var keepPng = !!PNG[name];
+        var url = URL.createObjectURL(f);
+        var img = new Image();
+        img.onload = function(){
+          var w = img.naturalWidth, h = img.naturalHeight;
+          var sc = Math.min(1, maxDim / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+          var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+          var ctx = c.getContext('2d');
+          if(!keepPng){ ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch); }
+          ctx.drawImage(img, 0, 0, cw, ch);
+          URL.revokeObjectURL(url);
+          c.toBlob(function(blob){
+            if(!blob) return;
+            try {
+              var dt = new DataTransfer();
+              var base = (f.name || 'image').replace(/\.[^.]+$/, '');
+              dt.items.add(new File([blob], base + (keepPng ? '.png' : '.jpg'), { type: blob.type }));
+              inp.files = dt.files;
+            } catch(e){}
+          }, keepPng ? 'image/png' : 'image/jpeg', 0.86);
+        };
+        img.onerror = function(){ URL.revokeObjectURL(url); };
+        img.src = url;
+      });
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
+})();

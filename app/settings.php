@@ -96,6 +96,7 @@ render_header('Settings', 'settings');
   <label>Mobile<input name="mobile" value="<?= h($t['mobile']) ?>"></label>
   <div class="row"><label>Logo<input type="file" name="logo" accept="image/*"></label>
   <label>Signature Image<input type="file" name="signature_img" accept="image/*"></label></div>
+  <div class="small muted" style="margin:-6px 0 10px">Large images are auto-compressed before upload. PNG, JPG or SVG.</div>
   <?php if (!empty($pf['logo']) || !empty($pf['signature_img'])): ?><div class="flex mb12" style="gap:16px">
     <?php if (!empty($pf['logo'])): ?><div class="small muted">Logo<br><img src="<?= url($pf['logo']) ?>" style="height:44px"></div><?php endif; ?>
     <?php if (!empty($pf['signature_img'])): ?><div class="small muted">Signature<br><img src="<?= url($pf['signature_img']) ?>" style="height:44px"></div><?php endif; ?>

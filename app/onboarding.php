@@ -37,6 +37,7 @@ render_header('Setup', 'settings');
 <div class="card"><form method="post" enctype="multipart/form-data" class="form"><?= csrf_field() ?><input type="hidden" name="step" value="1">
   <div class="row"><label>Company Logo<input type="file" name="logo" accept="image/*"></label>
   <label>Digital Signature Image<input type="file" name="signature_img" accept="image/*"></label></div>
+  <div class="small muted" style="margin:-6px 0 10px">Large images are auto-compressed before upload. PNG, JPG or SVG.</div>
   <?php if (!empty($pf['logo'])): ?><div class="small muted mb12">Current logo: <img src="<?= url($pf['logo']) ?>" style="height:40px;vertical-align:middle"></div><?php endif; ?>
   <label>Tagline<input name="tagline" value="<?= h($pf['tagline'] ?? '') ?>" placeholder="Powering Homes with Clean Energy"></label>
   <div class="row"><label>Phone<input name="phone" value="<?= h($pf['phone'] ?? '') ?>"></label>

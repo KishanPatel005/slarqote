@@ -24,7 +24,8 @@ body{margin:0;font-family:var(--ff);font-size:10px;line-height:1.45;color:#0f172
 .p-head{display:flex;justify-content:space-between;gap:14px;border-bottom:2.5px solid var(--tc);padding:2px 0 10px;margin-bottom:12px;position:relative}
 .p-head::after{content:'';position:absolute;left:0;bottom:-2.5px;width:70px;height:2.5px;background:var(--ta)}
 .p-head .co{display:flex;gap:11px;align-items:flex-start;min-width:0}
-.p-head .logo{max-height:56px;max-width:140px;object-fit:contain}
+.p-head .logo{width:auto;height:auto;max-height:56px;max-width:140px;object-fit:contain;flex-shrink:0}
+.p-head .co>div{min-width:0}
 .p-head .co-name{font-size:18px;font-weight:800;color:var(--tc);line-height:1.12;letter-spacing:-.01em}
 .p-head .tag{font-size:9px;color:#475569;font-weight:600;margin-top:2px;letter-spacing:.02em}
 .p-head .co-meta{font-size:8.2px;color:#475569;margin-top:4px;line-height:1.5}

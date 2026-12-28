@@ -106,6 +106,12 @@ function p_img_size($rel) {
     }
     return [400, 300];
 }
+function p_fit($rel, $maxW, $maxH) {
+    [$w, $h] = p_img_size($rel);
+    $w = max(1, $w); $h = max(1, $h);
+    $sc = min($maxW / $w, $maxH / $h, 1.6);
+    return [max(1, (int)round($w * $sc)), max(1, (int)round($h * $sc))];
+}
 function p_ic($name, $cls = '') {
     $p = [
         'sun' => '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
@@ -155,7 +161,7 @@ function p_ic($name, $cls = '') {
 <div class="sheet">
   <div class="p-head">
     <div class="co">
-      <?php if (!empty($pf['logo']) && !empty($st['show_logo'])): [$lw, $lh] = p_img_size($pf['logo']); ?><img class="logo" src="<?= img_data_uri($pf['logo']) ?>" width="<?= $lw ?>" height="<?= $lh ?>" alt=""><?php endif; ?>
+      <?php if (!empty($pf['logo']) && !empty($st['show_logo'])): [$lw, $lh] = p_fit($pf['logo'], 140, 56); ?><img class="logo" src="<?= img_data_uri($pf['logo']) ?>" width="<?= $lw ?>" height="<?= $lh ?>" style="width:<?= $lw ?>px;height:<?= $lh ?>px" alt=""><?php endif; ?>
       <?php if (!empty($st['show_name'])): ?>
       <div>
         <div class="co-name"><?= h($t['name']) ?></div>
@@ -379,7 +385,7 @@ function p_ic($name, $cls = '') {
   <?php if ($qt['chk_sign']): ?>
   <div class="sign-row">
     <div class="sign-box">
-      <?php if (!empty($pf['signature_img'])): [$sw, $sh] = p_img_size($pf['signature_img']); ?><img src="<?= img_data_uri($pf['signature_img']) ?>" width="<?= $sw ?>" height="<?= $sh ?>" alt=""><?php else: ?><div style="height:54px"></div><?php endif; ?>
+      <?php if (!empty($pf['signature_img'])): [$sw, $sh] = p_fit($pf['signature_img'], 150, 46); ?><img src="<?= img_data_uri($pf['signature_img']) ?>" width="<?= $sw ?>" height="<?= $sh ?>" style="width:<?= $sw ?>px;height:<?= $sh ?>px" alt=""><?php else: ?><div style="height:54px"></div><?php endif; ?>
       <div class="line"><?= p_ic('pen') ?> Authorized Signatory<br><?= h($t['name']) ?></div>
     </div>
     <div class="sign-box">
