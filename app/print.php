@@ -437,7 +437,12 @@ function buildPdf(el, btn, win, auto){
   var reset = function(){ document.body.classList.remove('pdf-export'); btn.disabled = false; btn.textContent = '⬇ Download PDF'; };
   var go = function(){
     window.scrollTo(0, 0);
-    html2canvas(el, {scale: 3, useCORS: true, backgroundColor: '#ffffff', logging: false}).then(function(canvas){
+    var isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+    var elRect = el.getBoundingClientRect();
+    var maxArea = isMobile ? 9e6 : 24e6;
+    var sc = Math.sqrt(maxArea / Math.max(1, elRect.width * el.offsetHeight));
+    sc = Math.max(1.4, Math.min(isMobile ? 2.2 : 3, sc));
+    html2canvas(el, {scale: sc, useCORS: true, backgroundColor: '#ffffff', logging: false}).then(function(canvas){
       var JsPDF = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
       var pdf = new JsPDF({unit: 'mm', format: 'a4', orientation: 'portrait'});
       var pageW = 210, pageH = 297, mL = 10, mR = 10, mT = 12, mB = 14;
@@ -519,7 +524,7 @@ function buildPdf(el, btn, win, auto){
         tctx.fillStyle = '#ffffff'; tctx.fillRect(0, 0, tmp.width, tmp.height);
         tctx.drawImage(canvas, 0, sliceTop, canvas.width, h, 0, 0, canvas.width, h);
         var imgH = Math.min(h / pxPerMm, contentH);
-        pdf.addImage(tmp.toDataURL('image/jpeg', 0.98), 'JPEG', mL, mT, contentW, imgH, undefined, 'FAST');
+        pdf.addImage(tmp.toDataURL('image/jpeg', isMobile ? 0.93 : 0.98), 'JPEG', mL, mT, contentW, imgH, undefined, 'FAST');
         pdf.setFontSize(7.5);
         pdf.setTextColor(120, 130, 145);
         pdf.text(PDF_FOOTER.left, mL, pageH - 7);
