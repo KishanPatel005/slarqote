@@ -149,6 +149,8 @@ CREATE TABLE `proposal_settings` (
   `theme_accent` varchar(9) DEFAULT '#f59e0b',
   `font_family` varchar(60) DEFAULT 'Inter',
   `show_process` tinyint(4) DEFAULT 1,
+  `show_logo` tinyint(4) NOT NULL DEFAULT 1,
+  `show_name` tinyint(4) NOT NULL DEFAULT 1,
   PRIMARY KEY (`tenant_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;

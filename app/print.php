@@ -155,7 +155,8 @@ function p_ic($name, $cls = '') {
 <div class="sheet">
   <div class="p-head">
     <div class="co">
-      <?php if (!empty($pf['logo'])): [$lw, $lh] = p_img_size($pf['logo']); ?><img class="logo" src="<?= url($pf['logo']) ?>" width="<?= $lw ?>" height="<?= $lh ?>" alt=""><?php endif; ?>
+      <?php if (!empty($pf['logo']) && !empty($st['show_logo'])): [$lw, $lh] = p_img_size($pf['logo']); ?><img class="logo" src="<?= img_data_uri($pf['logo']) ?>" width="<?= $lw ?>" height="<?= $lh ?>" alt=""><?php endif; ?>
+      <?php if (!empty($st['show_name'])): ?>
       <div>
         <div class="co-name"><?= h($t['name']) ?></div>
         <?php if (!empty($pf['tagline'])): ?><div class="tag"><?= h($pf['tagline']) ?></div><?php endif; ?>
@@ -167,6 +168,7 @@ function p_ic($name, $cls = '') {
           <?php if (!empty($pf['website'])): ?><div><?= p_ic('globe') ?> <?= h($pf['website']) ?></div><?php endif; ?>
         </div>
       </div>
+      <?php endif; ?>
     </div>
     <div class="badge-col">
       <div class="doc-title">Solar Power Proposal</div>
@@ -350,7 +352,7 @@ function p_ic($name, $cls = '') {
           <?php if (!empty($bk['branch'])): ?><tr><td>Branch</td><td><?= h($bk['branch']) ?></td></tr><?php endif; ?>
           <?php if (!empty($pf['gstin'])): ?><tr><td>GSTIN</td><td><?= h($pf['gstin']) ?></td></tr><?php endif; ?>
         </table>
-        <?php if (!empty($bk['upi_qr'])): [$uw, $uh] = p_img_size($bk['upi_qr']); ?><div style="text-align:center;margin-top:5px"><img src="<?= url($bk['upi_qr']) ?>" width="<?= $uw ?>" height="<?= $uh ?>" style="height:76px;width:auto"><div class="small-mut">Scan to Pay (UPI)</div></div><?php endif; ?>
+        <?php if (!empty($bk['upi_qr'])): [$uw, $uh] = p_img_size($bk['upi_qr']); ?><div style="text-align:center;margin-top:5px"><img src="<?= img_data_uri($bk['upi_qr']) ?>" width="<?= $uw ?>" height="<?= $uh ?>" style="height:76px;width:auto"><div class="small-mut">Scan to Pay (UPI)</div></div><?php endif; ?>
       </div>
     </div>
   </div>
@@ -377,7 +379,7 @@ function p_ic($name, $cls = '') {
   <?php if ($qt['chk_sign']): ?>
   <div class="sign-row">
     <div class="sign-box">
-      <?php if (!empty($pf['signature_img'])): [$sw, $sh] = p_img_size($pf['signature_img']); ?><img src="<?= url($pf['signature_img']) ?>" width="<?= $sw ?>" height="<?= $sh ?>" alt=""><?php else: ?><div style="height:54px"></div><?php endif; ?>
+      <?php if (!empty($pf['signature_img'])): [$sw, $sh] = p_img_size($pf['signature_img']); ?><img src="<?= img_data_uri($pf['signature_img']) ?>" width="<?= $sw ?>" height="<?= $sh ?>" alt=""><?php else: ?><div style="height:54px"></div><?php endif; ?>
       <div class="line"><?= p_ic('pen') ?> Authorized Signatory<br><?= h($t['name']) ?></div>
     </div>
     <div class="sign-box">

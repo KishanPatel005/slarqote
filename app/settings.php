@@ -9,8 +9,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $act = post('act');
     if ($act === 'profile') {
         $d = ['tagline' => post('tagline'), 'phone' => post('phone'), 'email' => post('email'), 'website' => post('website'), 'head_office' => post('head_office'), 'branch_address' => post('branch_address'), 'gstin' => post('gstin'), 'intro_text' => post('intro_text')];
-        $l = upload_image('logo', tid(), 'logo'); if ($l) $d['logo'] = $l;
-        $sg = upload_image('signature_img', tid(), 'sign'); if ($sg) $d['signature_img'] = $sg;
+        $l = upload_image('logo', tid(), 'logo'); if ($l) $d['logo'] = $l; else if ($GLOBALS['upload_err']) $upErr = 'Logo: ' . $GLOBALS['upload_err'];
+        $sg = upload_image('signature_img', tid(), 'sign'); if ($sg) $d['signature_img'] = $sg; else if ($GLOBALS['upload_err']) $upErr = 'Signature: ' . $GLOBALS['upload_err'];
         update('company_profile', $d, 'tenant_id=?', [tid()]);
         update('tenants', ['name' => post('company_name') ?: val("SELECT name FROM tenants WHERE id=?", [tid()]), 'owner_name' => post('owner_name'), 'mobile' => post('mobile')], 'id=?', [tid()]);
         $fonts = theme_fonts();
@@ -20,17 +20,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'font_family' => isset($fonts[post('font_family')]) ? post('font_family') : 'Inter',
         ];
         update('proposal_settings', $theme, 'tenant_id=?', [tid()]);
-        flash('Company profile and quotation theme saved.');
+        flash(!empty($upErr) ? 'Company profile saved, but image upload failed. ' . $upErr : 'Company profile and quotation theme saved.', !empty($upErr) ? 'err' : '');
         redirect(url('app/settings.php?tab=profile' . ($l ? '&logouploaded=1' : '') . '#themeSection'));
     } elseif ($act === 'bank') {
         $d = ['ac_holder' => post('ac_holder'), 'bank_name' => post('bank_name'), 'ac_no' => post('ac_no'), 'ifsc' => strtoupper(post('ifsc')), 'branch' => post('branch')];
-        $qr = upload_image('upi_qr', tid(), 'upi'); if ($qr) $d['upi_qr'] = $qr;
+        $qr = upload_image('upi_qr', tid(), 'upi'); if ($qr) $d['upi_qr'] = $qr; $upErr = $GLOBALS['upload_err'] ?? '';
         update('bank_details', $d, 'tenant_id=?', [tid()]);
-        flash('Bank details saved.');
+        flash($upErr ? 'Bank details saved, but QR upload failed. ' . $upErr : 'Bank details saved.', $upErr ? 'err' : '');
         redirect(url('app/settings.php?tab=bank'));
     } elseif ($act === 'proposal') {
         $d = ['prefix' => post('prefix', 'SQ'), 'validity_days' => max(1, (int)post('validity_days', 7)), 'gst_mode' => post('gst_mode', 'composite_8_9'), 'gst_rate' => (float)post('gst_rate', 8.9), 'cgst_split' => post('cgst_split') ? 1 : 0, 'milestones' => post('milestones'), 'req_docs' => post('req_docs'), 'tnc' => post('tnc'), 'scope_vendor' => post('scope_vendor'), 'scope_customer' => post('scope_customer'), 'dos_text' => post('dos_text'), 'reviews_text' => post('reviews_text')];
-        foreach (['show_intro','show_tech','show_process','show_depr','show_photos','show_reviews','show_dos','show_branch','show_terms','show_docs','show_sign'] as $k) $d[$k] = post($k) ? 1 : 0;
+        foreach (['show_intro','show_tech','show_process','show_logo','show_name','show_depr','show_photos','show_reviews','show_dos','show_branch','show_terms','show_docs','show_sign'] as $k) $d[$k] = post($k) ? 1 : 0;
         update('proposal_settings', $d, 'tenant_id=?', [tid()]);
         flash('Proposal settings saved.');
         redirect(url('app/settings.php?tab=proposal'));
@@ -170,7 +170,7 @@ render_header('Settings', 'settings');
   <label>Customer Reviews / Testimonials<textarea name="reviews_text" rows="3"><?= h($st['reviews_text'] ?? '') ?></textarea></label>
   <div class="sec-title">Default Proposal Blocks</div>
   <div class="chk-grid">
-    <?php foreach (['show_intro' => 'Company Intro', 'show_tech' => 'Technical & Scope', 'show_process' => 'Solar Process Image', 'show_depr' => 'Depreciation 40% WDV', 'show_photos' => 'Project Photos', 'show_reviews' => 'Customer Reviews', 'show_dos' => "Do's & Don'ts", 'show_branch' => 'Branch Contact', 'show_terms' => 'Terms & Conditions', 'show_docs' => 'Document Checklist', 'show_sign' => 'Signatures'] as $k => $lbl): ?>
+    <?php foreach (['show_logo' => 'Header: Logo', 'show_name' => 'Header: Company Name', 'show_intro' => 'Company Intro', 'show_tech' => 'Technical & Scope', 'show_process' => 'Solar Process Image', 'show_depr' => 'Depreciation 40% WDV', 'show_photos' => 'Project Photos', 'show_reviews' => 'Customer Reviews', 'show_dos' => "Do's & Don'ts", 'show_branch' => 'Branch Contact', 'show_terms' => 'Terms & Conditions', 'show_docs' => 'Document Checklist', 'show_sign' => 'Signatures'] as $k => $lbl): ?>
     <label class="chk"><input type="checkbox" name="<?= $k ?>" <?= !empty($st[$k]) ? 'checked' : '' ?>><?= h($lbl) ?></label>
     <?php endforeach; ?>
   </div>

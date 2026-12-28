@@ -12,9 +12,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $s = (int)post('step', 1);
     if ($s === 1) {
         $d = ['tagline' => post('tagline'), 'phone' => post('phone'), 'email' => post('email'), 'website' => post('website'), 'head_office' => post('head_office'), 'branch_address' => post('branch_address'), 'gstin' => post('gstin'), 'intro_text' => post('intro_text')];
-        $l = upload_image('logo', tid(), 'logo'); if ($l) $d['logo'] = $l;
-        $sg = upload_image('signature_img', tid(), 'sign'); if ($sg) $d['signature_img'] = $sg;
+        $l = upload_image('logo', tid(), 'logo'); if ($l) $d['logo'] = $l; else if ($GLOBALS['upload_err']) $upErr = 'Logo: ' . $GLOBALS['upload_err'];
+        $sg = upload_image('signature_img', tid(), 'sign'); if ($sg) $d['signature_img'] = $sg; else if ($GLOBALS['upload_err']) $upErr = 'Signature: ' . $GLOBALS['upload_err'];
         update('company_profile', $d, 'tenant_id=?', [tid()]);
+        if (!empty($upErr)) { flash('Image upload failed. ' . $upErr, 'err'); redirect(url('app/onboarding.php?step=1')); }
         redirect(url('app/onboarding.php?step=2'));
     } elseif ($s === 2) {
         $d = ['ac_holder' => post('ac_holder'), 'bank_name' => post('bank_name'), 'ac_no' => post('ac_no'), 'ifsc' => strtoupper(post('ifsc')), 'branch' => post('branch')];

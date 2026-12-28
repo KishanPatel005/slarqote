@@ -74,16 +74,80 @@ function get($k, $d = '') { return isset($_GET[$k]) ? trim((string)$_GET[$k]) : 
 function inp($k, $d = '') { return isset($_POST[$k]) ? $_POST[$k] : $d; }
 
 function upload_image($key, $tenantId, $prefix = 'img') {
-    if (empty($_FILES[$key]) || $_FILES[$key]['error'] !== UPLOAD_ERR_OK) return null;
-    $f = $_FILES[$key];
-    if ($f['size'] > 5 * 1024 * 1024) return null;
+    $GLOBALS['upload_err'] = '';
+    $f = $_FILES[$key] ?? null;
+    if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return null;
+    if ($f['error'] !== UPLOAD_ERR_OK) {
+        $GLOBALS['upload_err'] = 'Upload failed (error ' . (int)$f['error'] . '). File may be larger than the server limit.';
+        return null;
+    }
+    if ($f['size'] > 10 * 1024 * 1024) {
+        $GLOBALS['upload_err'] = 'Image too large (max 10 MB). Please use a smaller file.';
+        return null;
+    }
     $ext = strtolower(pathinfo($f['name'], PATHINFO_EXTENSION));
-    if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'])) return null;
+    if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'svg', 'avif'])) {
+        $GLOBALS['upload_err'] = 'Unsupported image format' . ($ext !== '' ? ' (.' . $ext . ')' : '') . '. Use PNG, JPG, WEBP or SVG.';
+        return null;
+    }
     $dir = __DIR__ . '/uploads/' . (int)$tenantId;
     if (!is_dir($dir)) mkdir($dir, 0775, true);
+    if ($ext === 'svg') {
+        $name = $prefix . '_' . time() . '_' . bin2hex(random_bytes(4)) . '.svg';
+        if (!move_uploaded_file($f['tmp_name'], $dir . '/' . $name)) { $GLOBALS['upload_err'] = 'Could not save uploaded file.'; return null; }
+        return 'uploads/' . (int)$tenantId . '/' . $name;
+    }
+    $data = @file_get_contents($f['tmp_name']);
+    $im = ($data !== false && function_exists('imagecreatefromstring')) ? @imagecreatefromstring($data) : false;
+    if ($im) {
+        $isPhoto = $prefix === 'proj';
+        $maxDim = $isPhoto ? 1400 : ($prefix === 'logo' ? 700 : 500);
+        $w = imagesx($im); $h = imagesy($im);
+        if ($w > $maxDim || $h > $maxDim) {
+            $sc = $maxDim / max($w, $h);
+            $nw = max(1, (int)round($w * $sc)); $nh = max(1, (int)round($h * $sc));
+            $dst = imagecreatetruecolor($nw, $nh);
+            imagealphablending($dst, false); imagesavealpha($dst, true);
+            $bg = imagecolorallocatealpha($dst, 255, 255, 255, 0);
+            imagefilledrectangle($dst, 0, 0, $nw, $nh, $isPhoto ? $bg : imagecolorallocatealpha($dst, 0, 0, 0, 127));
+            imagecopyresampled($dst, $im, 0, 0, 0, 0, $nw, $nh, $w, $h);
+            $im = $dst;
+        }
+        $name = $prefix . '_' . time() . '_' . bin2hex(random_bytes(4)) . ($isPhoto ? '.jpg' : '.png');
+        if ($isPhoto) {
+            $flat = imagecreatetruecolor(imagesx($im), imagesy($im));
+            imagefill($flat, 0, 0, imagecolorallocate($flat, 255, 255, 255));
+            imagecopy($flat, $im, 0, 0, 0, 0, imagesx($im), imagesy($im));
+            if (@imagejpeg($flat, $dir . '/' . $name, 86)) return 'uploads/' . (int)$tenantId . '/' . $name;
+        } else {
+            imagesavealpha($im, true);
+            if (@imagepng($im, $dir . '/' . $name, 6)) return 'uploads/' . (int)$tenantId . '/' . $name;
+        }
+    }
     $name = $prefix . '_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
-    if (!move_uploaded_file($f['tmp_name'], $dir . '/' . $name)) return null;
+    if (!move_uploaded_file($f['tmp_name'], $dir . '/' . $name)) { $GLOBALS['upload_err'] = 'Could not save uploaded file.'; return null; }
     return 'uploads/' . (int)$tenantId . '/' . $name;
+}
+
+function img_data_uri($rel) {
+    $rel = (string)$rel;
+    if ($rel === '') return '';
+    if (preg_match('#^data:#', $rel)) return $rel;
+    if (preg_match('#^https?://#', $rel)) return $rel;
+    $f = __DIR__ . '/' . ltrim($rel, '/');
+    if (!is_file($f)) return url($rel);
+    $data = @file_get_contents($f);
+    if ($data === false) return url($rel);
+    $ext = strtolower(pathinfo($f, PATHINFO_EXTENSION));
+    if ($ext === 'svg') return 'data:image/svg+xml;base64,' . base64_encode($data);
+    $im = @imagecreatefromstring($data);
+    if ($im) {
+        imagesavealpha($im, true);
+        ob_start(); imagepng($im, null, 6); $png = ob_get_clean();
+        return 'data:image/png;base64,' . base64_encode($png);
+    }
+    $mime = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'webp' => 'image/webp', 'gif' => 'image/gif', 'png' => 'image/png'][$ext] ?? 'image/png';
+    return 'data:' . $mime . ';base64,' . base64_encode($data);
 }
 
 function fy_label() {
