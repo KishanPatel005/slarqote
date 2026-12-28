@@ -460,7 +460,7 @@ function buildPdf(el, btn, win, auto){
           units.push({top: top, bot: bot, cls: c.className || ''});
         } else {
           var bounds = [top];
-          c.querySelectorAll('tr, .mini, .gal, .box > *').forEach(function(s){
+          c.querySelectorAll('tr, .mini, .gal > div, .box > *').forEach(function(s){
             var sr = s.getBoundingClientRect();
             var st = Math.round((sr.top - elRect.top) * scale);
             if(st > top + 12 && st < bot - 12) bounds.push(st);

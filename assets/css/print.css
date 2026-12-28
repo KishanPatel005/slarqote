@@ -84,9 +84,10 @@ ol.miles li{margin-bottom:3px;padding-left:1px}
 .gst-note{font-size:7.8px;color:#64748b;margin:4px 0 0;font-style:italic}
 .depr{background:#eff6ff;border:1px dashed #3b82f6;border-radius:6px;padding:7px 10px;font-size:8.6px;color:#1e3a8a}
 /* gallery 3 per row */
-.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.gal .gimg{border:1px solid #d5dde6;border-radius:5px;overflow:hidden;background:#f1f5f9;aspect-ratio:4/3}
-.gal .gimg img{width:100%;height:100%;object-fit:cover;display:block}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:start}
+.gal > div{break-inside:avoid;page-break-inside:avoid}
+.gal .gimg{border:1px solid #d5dde6;border-radius:5px;overflow:hidden;background:#fff}
+.gal .gimg img{width:100%;height:auto;display:block}
 .gal-cap{text-align:center;font-size:7.4px;color:#64748b;margin-top:3px}
 /* signature */
 .sign-row{display:flex;justify-content:space-between;gap:24px;margin-top:18px;break-inside:avoid;page-break-inside:avoid}
